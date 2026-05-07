@@ -37,7 +37,10 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     .update({ unread_count: 0, updated_at: new Date().toISOString() })
     .eq('id', id);
 
-  return NextResponse.json({ conversation, messages: messages ?? [] });
+  return NextResponse.json(
+    { conversation, messages: messages ?? [] },
+    { headers: { 'Cache-Control': 'no-store, max-age=0' } },
+  );
 }
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {

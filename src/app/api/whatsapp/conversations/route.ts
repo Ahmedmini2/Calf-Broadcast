@@ -30,7 +30,10 @@ export async function GET(req: NextRequest) {
 
   const { data, error } = await query;
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ conversations: data ?? [] });
+  return NextResponse.json(
+    { conversations: data ?? [] },
+    { headers: { 'Cache-Control': 'no-store, max-age=0' } },
+  );
 }
 
 export async function POST(req: NextRequest) {

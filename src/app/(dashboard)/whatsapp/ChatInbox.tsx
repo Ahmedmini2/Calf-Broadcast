@@ -19,7 +19,8 @@ export default function ChatInbox() {
     const params = new URLSearchParams();
     if (filter === 'unread') params.set('unreadOnly', '1');
     if (search) params.set('search', search);
-    const res = await fetch(`/api/whatsapp/conversations?${params}`);
+    params.set('t', String(Date.now()));
+    const res = await fetch(`/api/whatsapp/conversations?${params}`, { cache: 'no-store' });
     const json = await res.json();
     setConversations(json.conversations ?? []);
     setLoading(false);
@@ -27,7 +28,7 @@ export default function ChatInbox() {
 
   useEffect(() => {
     loadConversations();
-    const t = setInterval(loadConversations, 30_000);
+    const t = setInterval(loadConversations, 5_000);
     return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter, search]);

@@ -80,7 +80,9 @@ export default function MessageThread({ conversation, onConversationChanged }: P
   const scrollRef = useRef<HTMLDivElement>(null);
 
   async function loadMessages() {
-    const res = await fetch(`/api/whatsapp/conversations/${conversation.id}`);
+    const res = await fetch(`/api/whatsapp/conversations/${conversation.id}?t=${Date.now()}`, {
+      cache: 'no-store',
+    });
     const json = await res.json();
     setMessages(json.messages ?? []);
     setLoading(false);
@@ -90,10 +92,18 @@ export default function MessageThread({ conversation, onConversationChanged }: P
   useEffect(() => {
     setLoading(true);
     loadMessages();
-    const t = setInterval(loadMessages, 20_000);
+    const t = setInterval(loadMessages, 4_000);
     return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversation.id]);
+
+  // When the conversation row's last_message_at moves forward, force-refresh the thread.
+  // The parent list polls and pushes a fresh `conversation` prop down — this hook reacts
+  // to that change so a new message can't sit in the list-pane unread by the open thread.
+  useEffect(() => {
+    loadMessages();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversation.last_message_at]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
